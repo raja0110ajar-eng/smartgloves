@@ -1,5 +1,5 @@
 // Perangkat dianggap online kalau terlihat dalam batas ini
-export const BATAS_ONLINE_DETIK = 150;
+export const BATAS_ONLINE_DETIK = 45; // denyut tiap 15 detik: tiga denyut berturut-turut hilang = putus
 
 export type KondisiPerangkat = "belum" | "online" | "putus";
 

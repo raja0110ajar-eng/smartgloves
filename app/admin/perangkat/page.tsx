@@ -5,6 +5,7 @@ import { useAdmin } from "@/lib/useAdmin";
 import { kondisiPerangkat, teksDurasi } from "@/lib/statusBantu";
 import { persenBaterai } from "@/lib/baterai";
 import { LABEL_PERINTAH, statusEfektif, type AksiPerintah } from "@/lib/perintah";
+import { useModeCepat } from "@/lib/useModeCepat";
 
 type P = {
   id: string;
@@ -26,12 +27,14 @@ type Riwayat = {
   oleh: string;
   dibuat: number;
   diambil: number;
+  selesai: number;
 };
 
 const LABEL = { belum: "Belum pernah terhubung", online: "Online", putus: "Tidak terlihat" } as const;
 
 export default function PerangkatAdmin() {
   const { ready, isAdmin, api } = useAdmin();
+  useModeCepat(api, isAdmin);
   const [daftar, setDaftar] = useState<P[]>([]);
   const [pilih, setPilih] = useState("");
   const [riwayat, setRiwayat] = useState<Riwayat[]>([]);
@@ -67,7 +70,7 @@ export default function PerangkatAdmin() {
     muatDaftar().catch((e) => setPesan(e.message));
     const t = setInterval(() => {
       if (document.visibilityState === "visible") muatDaftar().catch(() => {});
-    }, 30000);
+    }, 10000);
     return () => clearInterval(t);
   }, [isAdmin, muatDaftar]);
 
@@ -77,7 +80,7 @@ export default function PerangkatAdmin() {
     muatRiwayat().catch(() => {});
     const t = setInterval(() => {
       if (document.visibilityState === "visible") muatRiwayat().catch(() => {});
-    }, adaMenunggu ? 4000 : 20000);
+    }, adaMenunggu ? 2500 : 10000);
     return () => clearInterval(t);
   }, [isAdmin, pilih, adaMenunggu, muatRiwayat]);
 
@@ -149,7 +152,7 @@ export default function PerangkatAdmin() {
     <main style={{ maxWidth: 760, margin: "2rem auto", padding: "0 1rem" }}>
       <h1>Perangkat</h1>
       <p style={{ color: "var(--redup)" }}>
-        Perangkat dianggap online kalau memeriksa server dalam 150 detik terakhir. Ini berarti ESP32 terhubung
+        Perangkat dianggap online kalau memeriksa server dalam 45 detik terakhir. Ini berarti ESP32 terhubung
         ke server, bukan berarti sarung tangan sedang dipakai.
       </p>
       {pesan && <p>{pesan}</p>}
@@ -216,7 +219,7 @@ export default function PerangkatAdmin() {
           <p className="catatan" style={{ maxWidth: "none" }}>
             {cepat
               ? `Mode cepat aktif sampai ${new Date(sesiSampai).toLocaleTimeString("id-ID")} (sarung tangan memeriksa tiap 3 detik).`
-              : "Mode normal: sarung tangan memeriksa tiap sekitar 60 detik. Mengirim perintah otomatis menyalakan mode cepat 3 menit."}{" "}
+              : "Mode normal: sarung tangan memeriksa tiap 15 detik. Selama halaman ini dipakai, mode cepat (3 detik) menyala otomatis."}{" "}
             <button onClick={modeCepat} disabled={sibuk}>
               Aktifkan mode cepat
             </button>
@@ -316,6 +319,8 @@ export default function PerangkatAdmin() {
                     </div>
                     <div style={{ color: "var(--redup)", fontSize: "0.85rem", overflowWrap: "anywhere" }}>
                       {new Date(r.dibuat).toLocaleTimeString("id-ID")}
+                      {r.diambil ? ` · diambil ${Math.max(0, Math.round((r.diambil - r.dibuat) / 1000))} dtk` : ""}
+                      {r.selesai ? `, selesai ${Math.max(0, Math.round((r.selesai - r.dibuat) / 1000))} dtk` : ""}
                       {r.pesan ? ` · ${r.pesan}` : ""}
                     </div>
                   </li>

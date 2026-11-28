@@ -213,7 +213,7 @@ export default function LivePage() {
       }
     }
     muatStatus();
-    const t = setInterval(muatStatus, 20_000);
+    const t = setInterval(muatStatus, 10_000);
     const lihat = () => {
       if (document.visibilityState === "visible") muatStatus();
     };

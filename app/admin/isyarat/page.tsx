@@ -15,6 +15,7 @@ import {
   type Tangan,
 } from "@/lib/schema";
 import { pcmKeMp3, ubahKeMp3 } from "@/lib/audioBrowser";
+import { useModeCepat } from "@/lib/useModeCepat";
 
 type Info = {
   id: string;
@@ -61,6 +62,7 @@ const tunda = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export default function IsyaratBaru() {
   const { ready, isAdmin, api } = useAdmin();
+  useModeCepat(api, isAdmin);
   const [id, setId] = useState("");
   const [sign, setSign] = useState<Info | null>(null);
 

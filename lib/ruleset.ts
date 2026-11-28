@@ -2,6 +2,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { adminDb } from "./firebaseAdmin";
 import { normKondisi, type StaticRule } from "./pose";
 import { normBahasa } from "./bahasa";
+import { TTL_SESI_MS } from "./perintah";
 
 export async function ambilRuleAktif(): Promise<StaticRule[]> {
   const snap = await adminDb.collection("signs").where("aktif", "==", true).get();
@@ -22,11 +23,31 @@ export async function ambilRuleAktif(): Promise<StaticRule[]> {
   });
 }
 
+// Tandai versi baru di dokumen tiap perangkat dan nyalakan mode cepat, supaya perangkat mengambilnya
+// dalam hitungan detik. Kalau gagal, perangkat tetap menemukannya lewat pemeriksaan paksa berkala.
+async function beriTahuPerangkat(versi: number) {
+  try {
+    const snap = await adminDb.collection("perangkat").limit(20).get();
+    const batch = adminDb.batch();
+    const sampai = Date.now() + TTL_SESI_MS;
+    let n = 0;
+    for (const d of snap.docs) {
+      if (d.id === "simulator") continue;
+      batch.set(d.ref, { rsv: versi, sesiSampai: sampai }, { merge: true });
+      n++;
+    }
+    if (n > 0) await batch.commit();
+  } catch {
+    /* abaikan */
+  }
+}
+
 export async function bangunUlangRuleset() {
   const statis = await ambilRuleAktif();
   const ref = adminDb.collection("ruleset").doc("current");
   const lama = await ref.get();
   const versi = (lama.exists ? Number(lama.data()?.versi ?? 0) : 0) + 1;
   await ref.set({ versi, statis, diubah: FieldValue.serverTimestamp() });
+  await beriTahuPerangkat(versi);
   return versi;
 }

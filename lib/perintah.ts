@@ -29,11 +29,10 @@ export const LABEL_PERINTAH: Record<AksiPerintah, string> = {
   ota: "Cek firmware baru",
   mulai_ulang: "Mulai ulang",
 };
-
-export const TTL_SESI_MS = 3 * 60_000; // mode cepat aktif selama ini setelah ada perintah
+export const TTL_SESI_MS = 3 * 60_000;
+export const POLL_NORMAL_MS = 15_000; // mode cepat aktif selama ini setelah ada perintah
 export const POLL_CEPAT_MS = 3000;
-export const POLL_NORMAL_MS = 60_000;
-export const BATAS_KONFIRMASI_MS = 2 * 60_000;
+export const BATAS_KONFIRMASI_MS = 40_000;
 
 export const PerintahSchema = z.object({
   device_id: z.string().regex(/^[A-Za-z0-9_-]{1,50}$/),
