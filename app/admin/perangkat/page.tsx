@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAdmin } from "@/lib/useAdmin";
-import { kondisiPerangkat, teksDurasi } from "@/lib/statusBantu";
+import { kondisiPerangkat, kualitasSinyal, teksDurasi, teksLama, uraikanSehat } from "@/lib/statusBantu";
 import { persenBaterai } from "@/lib/baterai";
 import { LABEL_PERINTAH, statusEfektif, type AksiPerintah } from "@/lib/perintah";
 import { useModeCepat } from "@/lib/useModeCepat";
@@ -16,6 +16,10 @@ type P = {
   vk: number | null;
   vi: number | null;
   bhs: string;
+  fk: string;
+  uk: number | null;
+  sk: number | null;
+  rk: number | null;
 };
 
 type Riwayat = {
@@ -31,6 +35,14 @@ type Riwayat = {
 };
 
 const LABEL = { belum: "Belum pernah terhubung", online: "Online", putus: "Tidak terlihat" } as const;
+function sehatTeks(sk: number | null) {
+  if (sk === null) return "sensor: -";
+  const h = uraikanSehat(sk);
+  const masalah: string[] = [];
+  if (h.jariBermasalah.length) masalah.push(`sensor bermasalah: ${h.jariBermasalah.join(", ")}`);
+  if (!h.mpuOk) masalah.push("MPU6050 tidak terbaca");
+  return masalah.length ? masalah.join("; ") : "sensor: semua OK";
+}
 
 export default function PerangkatAdmin() {
   const { ready, isAdmin, api } = useAdmin();
@@ -191,6 +203,13 @@ export default function PerangkatAdmin() {
                   Tangan kiri: {p.kiri === null ? "tidak dilaporkan" : p.kiri ? "terhubung" : "tidak terhubung"} ·
                   Baterai kanan: {p.vk === null ? "-" : `${p.vk} mV (${persenBaterai(p.vk) ?? "-"}%)`} · Baterai kiri:{" "}
                   {p.vi === null ? "-" : `${p.vi} mV (${persenBaterai(p.vi) ?? "-"}%)`} · Bahasa aktif: {p.bhs || "-"}
+                  {p.kiri === true && p.fk && (
+                    <>
+                      <br />
+                      Tangan kiri: firmware {p.fk} · menyala {p.uk === null ? "-" : teksLama(p.uk)} · sinyal ke master{" "}
+                      {p.rk === null ? "-" : `${p.rk} dBm (${kualitasSinyal(p.rk)})`} · {sehatTeks(p.sk)}
+                    </>
+                  )}
                 </span>
               </span>
               <span style={{ display: "flex", gap: "0.5rem", alignItems: "flex-start" }}>
@@ -296,6 +315,23 @@ export default function PerangkatAdmin() {
           </div>
 
           <div>
+            <strong>Tangan kiri</strong>
+            <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", margin: "0.5rem 0 1rem" }}>
+              <button onClick={() => kirim("kiri_kedip")} disabled={sibuk || !dipilih.kiri}>
+                Kedipkan LED kiri
+              </button>
+              <button onClick={() => kirim("kiri_diagnostik")} disabled={sibuk || !dipilih.kiri}>
+                Diagnostik kiri
+              </button>
+              <button
+                onClick={() => {
+                  if (confirm("Mulai ulang tangan kiri sekarang?")) kirim("kiri_mulai_ulang");
+                }}
+                disabled={sibuk || !dipilih.kiri}
+              >
+                Mulai ulang kiri
+              </button>
+            </div>
             <strong>Riwayat perintah</strong>
             <ul style={{ listStyle: "none", padding: 0, display: "grid", gap: "0.4rem", marginTop: "0.5rem" }}>
               {riwayat.length === 0 && <li style={{ color: "var(--redup)" }}>Belum ada perintah.</li>}

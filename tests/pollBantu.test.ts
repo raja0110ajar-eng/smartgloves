@@ -50,3 +50,10 @@ describe("kurangiMenunggu", () => {
     expect(kurangiMenunggu(8, 5, 5)).toBe(5);
   });
 });
+describe("perluTulisDenyut: kesehatan tangan kiri", () => {
+  it("menulis segera kalau bitmask kesehatan berubah", () => {
+    const dok = { terakhirMs: 100_000, kiri: true, bhs: "SIBI", fw: "0.10.0", sk: 255 };
+    expect(perluTulisDenyut(dok, { sk: 255 }, 100_001)).toBe(false);
+    expect(perluTulisDenyut(dok, { sk: 251 }, 100_001)).toBe(true);
+  });
+});

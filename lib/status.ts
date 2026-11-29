@@ -12,6 +12,10 @@ export type InfoHeartbeat = {
   vk?: number; // tegangan baterai kanan (mV)
   vi?: number; // tegangan baterai kiri (mV)
   bhs?: Bahasa; // bahasa aktif di sarung tangan
+  fk?: string; // versi firmware tangan kiri
+  uk?: number; // lama menyala tangan kiri (detik)
+  sk?: number; // bitmask kesehatan tangan kiri
+  rk?: number; // kekuatan sinyal tautan kiri ke kanan (dBm)
 };
 
 // Status ringkas untuk halaman publik. Tidak memuat data sensitif.

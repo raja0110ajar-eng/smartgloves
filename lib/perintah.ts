@@ -13,6 +13,9 @@ export const AKSI_PERINTAH = [
   "diagnostik",
   "ota",
   "mulai_ulang",
+  "kiri_kedip",
+  "kiri_diagnostik",
+  "kiri_mulai_ulang",
 ] as const;
 export type AksiPerintah = (typeof AKSI_PERINTAH)[number];
 
@@ -28,6 +31,9 @@ export const LABEL_PERINTAH: Record<AksiPerintah, string> = {
   diagnostik: "Diagnostik",
   ota: "Cek firmware baru",
   mulai_ulang: "Mulai ulang",
+  kiri_kedip: "Kedipkan LED tangan kiri",
+  kiri_diagnostik: "Diagnostik tangan kiri",
+  kiri_mulai_ulang: "Mulai ulang tangan kiri",
 };
 export const TTL_SESI_MS = 3 * 60_000;
 export const POLL_NORMAL_MS = 15_000; // mode cepat aktif selama ini setelah ada perintah

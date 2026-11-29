@@ -26,6 +26,10 @@ export async function prosesPoll(id: string, info: InfoHeartbeat, paksa: boolean
     if (typeof info.vk === "number") tulis.vk = Math.round(info.vk);
     if (typeof info.vi === "number") tulis.vi = Math.round(info.vi);
     if (info.bhs) tulis.bhs = info.bhs;
+    if (info.fk) tulis.fk = info.fk;
+    if (typeof info.uk === "number") tulis.uk = Math.round(info.uk);
+    if (typeof info.sk === "number") tulis.sk = Math.round(info.sk);
+    if (typeof info.rk === "number") tulis.rk = Math.round(info.rk);
   }
 
   let rsv = typeof d.rsv === "number" ? d.rsv : 0;

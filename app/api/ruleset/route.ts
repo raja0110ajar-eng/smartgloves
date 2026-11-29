@@ -4,6 +4,7 @@ import { cekDevice } from "@/lib/deviceAuth";
 import { bersihId } from "@/lib/perintahServer";
 import { prosesPoll } from "@/lib/poll";
 import { POLL_CEPAT_MS, POLL_NORMAL_MS } from "@/lib/perintah";
+import { SEMVER } from "@/lib/firmwareAturan";
 
 export const runtime = "nodejs";
 
@@ -39,7 +40,11 @@ export async function GET(req: Request) {
             kiri: kiri === null ? undefined : kiri === "1",
             vk: angka("vk"),
             vi: angka("vi"),
-            bhs: bhs === "SIBI" || bhs === "BISINDO" ? bhs : undefined,
+        bhs: bhs === "SIBI" || bhs === "BISINDO" ? bhs : undefined,
+        fk: SEMVER.test(q.get("fk") ?? "") ? (q.get("fk") as string) : undefined,
+        uk: angka("uk"),
+        sk: angka("sk"),
+        rk: angka("rk"),
           },
           true
         );

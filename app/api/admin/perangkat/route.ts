@@ -32,6 +32,10 @@ export async function GET(req: Request) {
         vk: typeof x.vk === "number" ? x.vk : null,
         vi: typeof x.vi === "number" ? x.vi : null,
         bhs: String(x.bhs ?? ""),
+        fk: String(x.fk ?? ""),
+        uk: typeof x.uk === "number" ? x.uk : null,
+        sk: typeof x.sk === "number" ? x.sk : null,
+        rk: typeof x.rk === "number" ? x.rk : null,
       };
     }),
   });

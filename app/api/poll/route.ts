@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { cekDevice } from "@/lib/deviceAuth";
 import { bersihId } from "@/lib/perintahServer";
 import { prosesPoll } from "@/lib/poll";
+import { SEMVER } from "@/lib/firmwareAturan";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -31,6 +32,10 @@ export async function GET(req: Request) {
         vk: angka("vk"),
         vi: angka("vi"),
         bhs: bhs === "SIBI" || bhs === "BISINDO" ? bhs : undefined,
+        fk: SEMVER.test(q.get("fk") ?? "") ? (q.get("fk") as string) : undefined,
+        uk: angka("uk"),
+        sk: angka("sk"),
+        rk: angka("rk"),
       },
       q.get("cek") === "1"
     );

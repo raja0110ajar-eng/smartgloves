@@ -1,8 +1,8 @@
 // Logika murni untuk pemeriksaan berkala sarung tangan ke server (mudah diuji).
 export const JEDA_TULIS_DENYUT_MS = 10_000;
 
-type Dok = { kiri?: unknown; bhs?: unknown; fw?: unknown; terakhirMs?: unknown };
-type Lapor = { kiri?: boolean; bhs?: string; fw?: string };
+type Dok = { kiri?: unknown; bhs?: unknown; fw?: unknown; sk?: unknown; terakhirMs?: unknown };
+type Lapor = { kiri?: boolean; bhs?: string; fw?: string; sk?: number };
 
 // Denyut ditulis kalau sudah cukup lama, atau kalau keadaan penting berubah (supaya web langsung ikut)
 export function perluTulisDenyut(d: Dok, lapor: Lapor, sekarang: number): boolean {
@@ -10,6 +10,7 @@ export function perluTulisDenyut(d: Dok, lapor: Lapor, sekarang: number): boolea
   if (typeof lapor.kiri === "boolean" && lapor.kiri !== d.kiri) return true;
   if (lapor.bhs && lapor.bhs !== d.bhs) return true;
   if (lapor.fw && lapor.fw.slice(0, 20) !== d.fw) return true;
+  if (typeof lapor.sk === "number" && lapor.sk !== d.sk) return true; // kesehatan sensor kiri berubah
   return false;
 }
 
