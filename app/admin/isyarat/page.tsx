@@ -83,8 +83,8 @@ export default function IsyaratBaru() {
   const [simpanan, setSimpanan] = useState<{ versi: number; bentrok: string[] } | null>(null);
 
   // Langkah 3
-const [kecepatanSuara, setKecepatanSuara] = useState("+20%");
-const [audio, setAudio] = useState<{ blob: Blob; url: string; detik: number } | null>(null);
+  const [kecepatanSuara, setKecepatanSuara] = useState("+20%");
+  const [audio, setAudio] = useState<{ blob: Blob; url: string; detik: number } | null>(null);
   const [pesan, setPesan] = useState("");
   const [sibuk, setSibuk] = useState(false);
   const kunci = useRef(false);
@@ -131,7 +131,6 @@ const [audio, setAudio] = useState<{ blob: Blob; url: string; detik: number } | 
   );
   const adaKanan = dasarKond.some((c) => c.sensor.startsWith("R_"));
   const adaKiri = dasarKond.some((c) => c.sensor.startsWith("L_"));
-  
 
   // Tangan yang dipakai dipilih otomatis (bisa diubah): SIBI umumnya satu tangan,
   // BISINDO banyak yang dua tangan.
@@ -222,6 +221,24 @@ const [audio, setAudio] = useState<{ blob: Blob; url: string; detik: number } | 
       setPesan((e as Error).message);
     }
   }
+
+  function simpanRule() {
+    if (!id || akhir.length === 0 || rentangSalah) return;
+    return jalankan(async () => {
+      const d = await api("/api/admin/rules", "POST", {
+        sign_id: id,
+        kondisi: akhir,
+        durasi_tahan_ms: durasi,
+      });
+      setSimpanan({
+        versi: d.versi ?? 1,
+        bentrok: Array.isArray(d.bentrok) ? d.bentrok : [],
+      });
+      await muatSign(id);
+      return `Rule tersimpan (${akhir.length} syarat).`;
+    });
+  }
+
   function simpanAudioPratinjau(blob: Blob, detik: number) {
     setAudio((lama) => {
       if (lama) URL.revokeObjectURL(lama.url);
@@ -229,19 +246,19 @@ const [audio, setAudio] = useState<{ blob: Blob; url: string; detik: number } | 
     });
   }
 
-function buatSuara() {
-  return jalankan(async () => {
-    setPesan("Membuat suara...");
-    const ucap = (sign?.teks_output ?? teks).trim();
-    const d = await api("/api/admin/tts", "POST", {
-      teks: ucap,
-      kecepatan: kecepatanSuara,
+  function buatSuara() {
+    return jalankan(async () => {
+      setPesan("Membuat suara...");
+      const ucap = (sign?.teks_output ?? teks).trim();
+      const d = await api("/api/admin/tts", "POST", {
+        teks: ucap,
+        kecepatan: kecepatanSuara,
+      });
+      const { blob, detik } = await pcmKeMp3(base64KePcm(d.pcm), d.rate);
+      simpanAudioPratinjau(blob, detik);
+      return "Suara jadi. Dengarkan dulu, lalu unggah.";
     });
-    const { blob, detik } = await pcmKeMp3(base64KePcm(d.pcm), d.rate);
-    simpanAudioPratinjau(blob, detik);
-    return "Suara jadi. Dengarkan dulu, lalu unggah.";
-  });
-}
+  }
 
   function pilihFile(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
@@ -346,19 +363,19 @@ function buatSuara() {
             Tahan pose isyarat di sarung tangan, lalu ambil rekamannya.
           </p>
           <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-            <button onClick={rekamLewatWeb} disabled={sibuk || tunggu}>
+            <button type="button" onClick={rekamLewatWeb} disabled={sibuk || tunggu}>
               {tunggu ? "Menunggu rekaman..." : "Rekam lewat web (hitung mundur di sarung tangan)"}
             </button>
-            <button onClick={tungguRekaman} disabled={sibuk || tunggu}>
+            <button type="button" onClick={tungguRekaman} disabled={sibuk || tunggu}>
               Tunggu rekaman dari tombol
             </button>
-            <button onClick={ambilRekaman} disabled={sibuk || tunggu}>
+            <button type="button" onClick={ambilRekaman} disabled={sibuk || tunggu}>
               Ambil rekaman terakhir
             </button>
-            <button onClick={() => sampelBaru(buatContoh(false))} disabled={sibuk || tunggu}>
+            <button type="button" onClick={() => sampelBaru(buatContoh(false))} disabled={sibuk || tunggu}>
               Contoh: satu tangan
             </button>
-            <button onClick={() => sampelBaru(buatContoh(true))} disabled={sibuk || tunggu}>
+            <button type="button" onClick={() => sampelBaru(buatContoh(true))} disabled={sibuk || tunggu}>
               Contoh: dua tangan
             </button>
           </div>
@@ -452,7 +469,7 @@ function buatSuara() {
                 <p style={{ color: "#ff8a8a", margin: 0 }}>Ada rentang yang minimumnya lebih besar dari maksimumnya.</p>
               )}
               <div>
-                <button onClick={rekamLewatWeb} disabled={sibuk || akhir.length === 0 || rentangSalah}>
+                <button type="button" onClick={simpanRule} disabled={sibuk || akhir.length === 0 || rentangSalah}>
                   Simpan rule ({akhir.length} syarat)
                 </button>
               </div>
@@ -476,23 +493,23 @@ function buatSuara() {
             (mono 16 kHz) di browser. Untuk merekam lewat mikrofon, pakai halaman Audio.
           </p>
           <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
-            <button onClick={buatSuara} disabled={sibuk}>
+            <button type="button" onClick={buatSuara} disabled={sibuk}>
               Buat suara otomatis (AI)
             </button>
             <input type="file" accept="audio/*" onChange={pilihFile} disabled={sibuk} />
           </div>
-            <select
+          <select
             value={kecepatanSuara}
             onChange={(e) => setKecepatanSuara(e.target.value)}
             disabled={sibuk}
             className="rounded-lg border px-3 py-2 text-sm"
-            >
+          >
             <option value="+35%">Sangat Cepat (Gerak Kilat)</option>
             <option value="+20%">Cepat & Tegas</option>
             <option value="+0%">Alami</option>
             <option value="-10%">Sedang</option>
             <option value="-20%">Pelan (Gerak Lambat)</option>
-            </select>
+          </select>
           {audio && (
             <div style={{ display: "grid", gap: "0.5rem" }}>
               <div>
@@ -500,7 +517,7 @@ function buatSuara() {
               </div>
               <audio controls src={audio.url} style={{ width: "100%" }} />
               <div>
-                <button onClick={unggahAudio} disabled={sibuk}>
+                <button type="button" onClick={unggahAudio} disabled={sibuk}>
                   Unggah sebagai suara isyarat ini
                 </button>
               </div>
@@ -508,7 +525,7 @@ function buatSuara() {
           )}
           {sign?.audio_url && !audio && (
             <div>
-              Suara saat ini: <button onClick={() => new Audio(sign.audio_url).play()}>Putar</button>
+              Suara saat ini: <button type="button" onClick={() => new Audio(sign.audio_url).play()}>Putar</button>
             </div>
           )}
         </section>
@@ -523,7 +540,7 @@ function buatSuara() {
             Monitor untuk memaksanya), lalu mengunduh rule dan suara yang baru.
           </p>
           <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-            <button onClick={simulasi} disabled={sibuk || !punyaRule}>
+            <button type="button" onClick={simulasi} disabled={sibuk || !punyaRule}>
               Simulasikan di Demo Live
             </button>
             <a href="/live" target="_blank" rel="noreferrer">
